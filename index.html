@@ -5,12 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>لوحة تحكم الأدمن - PolyWrites</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    
+    <!-- Firebase SDKs (تم إضافة Auth) -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
     <style>
         :root { --bg-white: #ffffff; --text-black: #3c3c3c; --text-gray: #777777; --border-light: #e5e5e5; --duo-green: #58cc02; --duo-green-shadow: #46a302; --duo-blue: #1cb0f6; --duo-blue-shadow: #1899d6; --duo-red: #ff4b4b; --duo-red-shadow: #ea2b2b; --duo-yellow: #ffc800; --duo-yellow-shadow: #e5b400; --radius-lg: 16px; }
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         body { font-family: 'Cairo', sans-serif; background-color: var(--bg-white); color: var(--text-black); min-height: 100vh; display: flex; flex-direction: column; }
+        
+        /* شاشة تسجيل الدخول */
+        #loginOverlay { position: fixed; inset: 0; background: rgba(255,255,255,0.98); z-index: 9999; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+        .login-card { background: white; border: 2px solid var(--border-light); border-radius: var(--radius-lg); padding: 2.5rem; width: 90%; max-width: 400px; text-align: center; box-shadow: 0 10px 0 var(--border-light); animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .login-input { width: 100%; padding: 1rem; margin-bottom: 1rem; border: 2px solid var(--border-light); border-radius: var(--radius-lg); font-family: 'Cairo'; font-size: 1rem; outline: none; transition: 0.2s; }
+        .login-input:focus { border-color: var(--duo-blue); background: #f9fcff; }
+        .login-btn { width: 100%; padding: 1rem; background: var(--duo-green); color: white; border: none; border-radius: var(--radius-lg); font-weight: 800; font-size: 1.1rem; cursor: pointer; box-shadow: 0 5px 0 var(--duo-green-shadow); transition: 0.1s; }
+        .login-btn:active { transform: translateY(5px); box-shadow: none; }
+        .login-error { color: var(--duo-red); font-size: 0.9rem; margin-top: 1rem; display: none; font-weight: 700; }
+
+        /* باقي التنسيقات كما هي */
         .minimal-header { display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 1.5rem; max-width: 1000px; margin: 0 auto; width: 100%; border-bottom: 1px solid var(--border-light); }
         .logo { font-weight: 800; font-size: 1.2rem; letter-spacing: -0.5px; }
         .back-link { display: flex; align-items: center; gap: 6px; color: var(--text-gray); text-decoration: none; font-weight: 700; font-size: 0.9rem; transition: 0.2s; }
@@ -48,11 +64,26 @@
     </style>
 </head>
 <body>
+    <!-- شاشة تسجيل الدخول (تظهر فقط إذا لم يكن مسجلاً) -->
+    <div id="loginOverlay">
+        <div class="login-card">
+            <h2 style="margin-bottom: 1.5rem;">بوابة الإدارة الآمنة 🔒</h2>
+            <input type="email" id="loginEmail" class="login-input" placeholder="بريد الأدمن الإلكتروني" required />
+            <input type="password" id="loginPass" class="login-input" placeholder="كلمة المرور" required />
+            <button class="login-btn" onclick="handleLogin()">تسجيل الدخول</button>
+            <p class="login-error" id="loginError">بيانات الدخول غير صحيحة</p>
+        </div>
+    </div>
+
     <header class="minimal-header">
         <div class="logo">PolyWrites | Admin Dashboard</div>
-        <a href="index.html" class="back-link"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> خروج آمن</a>
+        <div style="display:flex; align-items:center; gap:1rem;">
+            <span id="adminEmailDisplay" style="font-size:0.85rem; color:var(--text-gray);"></span>
+            <button onclick="logout()" style="background:none; border:none; color:var(--duo-red); font-weight:700; cursor:pointer; font-family:'Cairo';">خروج</button>
+        </div>
     </header>
-    <main>
+    
+    <main id="adminContent" style="display:none;"> <!-- المحتوى مخفي حتى تسجيل الدخول -->
         <div class="admin-toolbar">
             <div class="stat-card"><div class="stat-value" id="totalCount">0</div><div class="stat-label">إجمالي المشاركات</div></div>
             <div class="stat-card"><div class="stat-value" id="pendingCount" style="color: var(--duo-yellow);">0</div><div class="stat-label">قيد الانتظار</div></div>
@@ -70,6 +101,7 @@
         </div>
     </main>
     <div id="toast-box"></div>
+
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyC1L1QrTipQM8_5C1ZJ6bXlkiNkKY4W7oE",
@@ -81,10 +113,45 @@
         };
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
+        const auth = firebase.auth();
         let allSubmissions = [];
 
-        document.addEventListener('DOMContentLoaded', fetchData);
+        // --- منطق المصادقة والحماية ---
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                // مستخدم مسجل دخول -> إظهار لوحة التحكم
+                document.getElementById('loginOverlay').style.display = 'none';
+                document.getElementById('adminContent').style.display = 'block';
+                document.getElementById('adminEmailDisplay').textContent = user.email;
+                fetchData(); // جلب البيانات فقط بعد التأكد من الهوية
+            } else {
+                // غير مسجل -> إظهار شاشة الدخول وإخفاء المحتوى
+                document.getElementById('loginOverlay').style.display = 'flex';
+                document.getElementById('adminContent').style.display = 'none';
+            }
+        });
 
+        async function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const pass = document.getElementById('loginPass').value;
+            const errEl = document.getElementById('loginError');
+            
+            try {
+                await auth.signInWithEmailAndPassword(email, pass);
+                // سيتم التعامل مع النجاح عبر onAuthStateChanged تلقائياً
+            } catch (error) {
+                errEl.textContent = 'بريد إلكتروني أو كلمة مرور غير صحيحة';
+                errEl.style.display = 'block';
+            }
+        }
+
+        window.logout = () => {
+            auth.signOut().then(() => {
+                window.location.reload();
+            });
+        }
+
+        // --- وظائف الإدارة (تعمل فقط بعد تسجيل الدخول) ---
         async function fetchData() {
             try {
                 const snapshot = await db.collection('writing_contest_submissions').orderBy('submittedAt', 'desc').get();
@@ -93,7 +160,7 @@
                 renderTable(allSubmissions);
             } catch (err) {
                 console.error("Error:", err);
-                document.getElementById('tableBody').innerHTML = `<tr><td colspan="6" class="empty-state">حدث خطأ في الاتصال.</td></tr>`;
+                document.getElementById('tableBody').innerHTML = `<tr><td colspan="6" class="empty-state">حدث خطأ في الاتصال أو الصلاحيات.</td></tr>`;
             }
         }
 
