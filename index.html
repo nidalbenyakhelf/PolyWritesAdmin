@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>لوحة تحكم الأدمن - PolyWrites</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <style>
+        :root { --bg-white: #ffffff; --text-black: #3c3c3c; --text-gray: #777777; --border-light: #e5e5e5; --duo-green: #58cc02; --duo-green-shadow: #46a302; --duo-blue: #1cb0f6; --duo-blue-shadow: #1899d6; --duo-red: #ff4b4b; --duo-red-shadow: #ea2b2b; --duo-yellow: #ffc800; --duo-yellow-shadow: #e5b400; --radius-lg: 16px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Cairo', sans-serif; background-color: var(--bg-white); color: var(--text-black); min-height: 100vh; display: flex; flex-direction: column; }
+        .minimal-header { display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 1.5rem; max-width: 1000px; margin: 0 auto; width: 100%; border-bottom: 1px solid var(--border-light); }
+        .logo { font-weight: 800; font-size: 1.2rem; letter-spacing: -0.5px; }
+        .back-link { display: flex; align-items: center; gap: 6px; color: var(--text-gray); text-decoration: none; font-weight: 700; font-size: 0.9rem; transition: 0.2s; }
+        .back-link:hover { color: var(--duo-green); }
+        main { flex: 1; padding: 2rem 1.5rem; max-width: 1000px; margin: 0 auto; width: 100%; }
+        .admin-toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: #f9f9f9; border: 2px solid var(--border-light); border-radius: var(--radius-lg); padding: 1rem; text-align: center; }
+        .stat-value { font-size: 1.8rem; font-weight: 800; color: var(--duo-green); line-height: 1; margin-bottom: 4px; }
+        .stat-label { font-size: 0.85rem; font-weight: 700; color: var(--text-gray); }
+        .search-export-row { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+        .search-input { flex: 1; min-width: 250px; padding: 0.8rem 1rem; border: 2px solid var(--border-light); border-radius: var(--radius-lg); font-family: 'Cairo'; font-size: 1rem; outline: none; }
+        .search-input:focus { border-color: var(--duo-blue); }
+        .export-btn { padding: 0.8rem 1.5rem; border-radius: var(--radius-lg); background: var(--duo-blue); color: white; font-weight: 800; border: none; cursor: pointer; box-shadow: 0 4px 0 var(--duo-blue-shadow); display: flex; align-items: center; gap: 8px; transition: 0.1s; }
+        .export-btn:active { transform: translateY(4px); box-shadow: none; }
+        .submissions-table-wrapper { overflow-x: auto; border: 2px solid var(--border-light); border-radius: var(--radius-lg); background: white; }
+        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        th { background: #f9f9f9; padding: 1rem; text-align: right; font-weight: 800; font-size: 0.85rem; color: var(--text-gray); border-bottom: 2px solid var(--border-light); }
+        td { padding: 1rem; border-bottom: 1px solid var(--border-light); font-size: 0.9rem; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background: #fafafa; }
+        .status-badge { padding: 4px 10px; border-radius: 50px; font-size: 0.75rem; font-weight: 800; display: inline-block; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-approved { background: #d4edda; color: #155724; }
+        .action-btn { padding: 6px 12px; border-radius: 8px; border: none; cursor: pointer; font-weight: 700; font-size: 0.8rem; transition: 0.1s; margin-left: 4px; }
+        .btn-approve { background: var(--duo-green); color: white; box-shadow: 0 3px 0 var(--duo-green-shadow); }
+        .btn-delete { background: var(--duo-red); color: white; box-shadow: 0 3px 0 var(--duo-red-shadow); }
+        .action-btn:active { transform: translateY(3px); box-shadow: none; }
+        .action-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+        .loading-state, .empty-state { text-align: center; padding: 3rem; color: var(--text-gray); }
+        .spinner { width: 40px; height: 40px; border: 4px solid #f0f0f0; border-top-color: var(--duo-green); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #toast-box { position: fixed; top: 2rem; left: 50%; transform: translateX(-50%); z-index: 300; width: 90%; max-width: 350px; pointer-events: none; }
+        .toast { background: var(--text-black); color: white; padding: 1rem 1.5rem; border-radius: 50px; font-weight: 700; font-size: 0.9rem; box-shadow: 0 10px 30px rgba(0,0,0,0.15); animation: slideDown 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); text-align: center; margin-bottom: 10px; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <header class="minimal-header">
+        <div class="logo">PolyWrites | Admin Dashboard</div>
+        <a href="index.html" class="back-link"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> خروج آمن</a>
+    </header>
+    <main>
+        <div class="admin-toolbar">
+            <div class="stat-card"><div class="stat-value" id="totalCount">0</div><div class="stat-label">إجمالي المشاركات</div></div>
+            <div class="stat-card"><div class="stat-value" id="pendingCount" style="color: var(--duo-yellow);">0</div><div class="stat-label">قيد الانتظار</div></div>
+            <div class="stat-card"><div class="stat-value" id="approvedCount">0</div><div class="stat-label">معتمدة للتحكيم</div></div>
+        </div>
+        <div class="search-export-row">
+            <input type="text" id="searchInput" class="search-input" placeholder="بحث بالاسم، الرقم الجامعي، أو عنوان المشاركة..." oninput="filterTable()" />
+            <button class="export-btn" onclick="exportToCSV()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تحميل قائمة البريد</button>
+        </div>
+        <div class="submissions-table-wrapper">
+            <table id="adminTable">
+                <thead><tr><th>المعرف</th><th>الاسم الكامل</th><th>الرقم الجامعي</th><th>عنوان المشاركة</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+                <tbody id="tableBody"><tr><td colspan="6" class="loading-state"><div class="spinner"></div>جاري جلب البيانات...</td></tr></tbody>
+            </table>
+        </div>
+    </main>
+    <div id="toast-box"></div>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyC1L1QrTipQM8_5C1ZJ6bXlkiNkKY4W7oE",
+            authDomain: "polywrites-89f71.firebaseapp.com",
+            projectId: "polywrites-89f71",
+            storageBucket: "polywrites-89f71.firebasestorage.app",
+            messagingSenderId: "969926361827",
+            appId: "1:969926361827:web:dae84fb683cdc1107cfbd6"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        let allSubmissions = [];
+
+        document.addEventListener('DOMContentLoaded', fetchData);
+
+        async function fetchData() {
+            try {
+                const snapshot = await db.collection('writing_contest_submissions').orderBy('submittedAt', 'desc').get();
+                allSubmissions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                updateStats();
+                renderTable(allSubmissions);
+            } catch (err) {
+                console.error("Error:", err);
+                document.getElementById('tableBody').innerHTML = `<tr><td colspan="6" class="empty-state">حدث خطأ في الاتصال.</td></tr>`;
+            }
+        }
+
+        function updateStats() {
+            const total = allSubmissions.length;
+            const approved = allSubmissions.filter(s => s.approved).length;
+            const pending = total - approved;
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('approvedCount').textContent = approved;
+            document.getElementById('pendingCount').textContent = pending;
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('tableBody');
+            if (data.length === 0) { tbody.innerHTML = `<tr><td colspan="6" class="empty-state">لا توجد نتائج مطابقة.</td></tr>`; return; }
+            tbody.innerHTML = data.map(sub => {
+                const isApproved = !!sub.approved;
+                const anonId = sub.id.substring(0, 6).toUpperCase();
+                return `
+                <tr>
+                    <td style="font-family:monospace; font-weight:700;">${anonId}</td>
+                    <td class="text-black" style="font-weight:700;">${sub.fullName || '-'}</td>
+                    <td>${sub.studentId || '-'}</td>
+                    <td>${sub.title || '-'}</td>
+                    <td><span class="status-badge ${isApproved ? 'status-approved' : 'status-pending'}">${isApproved ? 'معتمد' : 'قيد الانتظار'}</span></td>
+                    <td>
+                        <button class="action-btn btn-approve" onclick="toggleApprove('${sub.id}', ${!isApproved})" ${isApproved ? 'disabled' : ''}>${isApproved ? 'تم الاعتماد' : 'اعتماد'}</button>
+                        <button class="action-btn btn-delete" onclick="deleteSubmission('${sub.id}')">حذف</button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        window.toggleApprove = async (id, shouldApprove) => {
+            try {
+                await db.collection('writing_contest_submissions').doc(id).update({ approved: shouldApprove, approvedAt: firebase.firestore.FieldValue.serverTimestamp() });
+                const sub = allSubmissions.find(s => s.id === id);
+                if (sub) sub.approved = shouldApprove;
+                updateStats();
+                filterTable();
+                showToast(shouldApprove ? 'تم اعتماد المشاركة للتحكيم!' : 'تم إلغاء الاعتماد.');
+            } catch (err) { console.error(err); showToast('خطأ في تحديث الحالة'); }
+        };
+
+        window.deleteSubmission = async (id) => {
+            if (!confirm('هل أنت متأكد من حذف هذه المشاركة نهائياً؟ لا يمكن التراجع.')) return;
+            try {
+                await db.collection('writing_contest_submissions').doc(id).delete();
+                allSubmissions = allSubmissions.filter(s => s.id !== id);
+                updateStats();
+                filterTable();
+                showToast('تم حذف المشاركة بنجاح');
+            } catch (err) { console.error(err); showToast('خطأ في الحذف'); }
+        };
+
+        window.filterTable = () => {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = allSubmissions.filter(sub => 
+                (sub.fullName || '').toLowerCase().includes(query) ||
+                (sub.studentId || '').toLowerCase().includes(query) ||
+                (sub.title || '').toLowerCase().includes(query)
+            );
+            renderTable(filtered);
+        };
+
+        window.exportToCSV = () => {
+            if (allSubmissions.length === 0) { showToast('لا توجد بيانات للتصدير'); return; }
+            const headers = ['ID', 'Full Name', 'Email', 'Phone', 'Student ID', 'Title', 'Status'];
+            const rows = allSubmissions.map(sub => [sub.id, `"${(sub.fullName || '').replace(/"/g, '""')}"`, sub.email || '', sub.phone || '', sub.studentId || '', `"${(sub.title || '').replace(/"/g, '""')}"`, sub.approved ? 'Approved' : 'Pending']);
+            const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `polywrites_export_${new Date().toISOString().slice(0,10)}.csv`;
+            link.click();
+            showToast('تم تحميل الملف بنجاح!');
+        };
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const t = document.createElement('div');
+            t.className = 'toast';
+            t.textContent = msg;
+            box.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3000);
+        }
+    </script>
+</body>
+</html>
