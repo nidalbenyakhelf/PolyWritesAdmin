@@ -448,12 +448,12 @@
             }
 
             // تجهيز البيانات بشكل نظيف وآمن (بدون معلومات حساسة مثل البريد أو البطاقة)
+            // نستخدم المفاتيح الإنجليزية لضمان توافق أفضل مع أكواد الجافاسكريبت
             const safeData = ratedSubs.map(sub => ({
                 fullName: sub.fullName,
                 title: sub.title,
                 categoryType: sub.categoryType,
-                juryTotalScore: sub.juryTotalScore,
-                judgeNotes: sub.judgeNotes || '' 
+                juryTotalScore: sub.juryTotalScore
             }));
 
             // إنشاء ملف JSON وتحميله
@@ -464,7 +464,7 @@
             link.download = 'results.json';
             link.click();
             
-            showToast('تم تحميل ملف results.json بنجاح! ارفعه الآن بجانب صفحة النتائج.');
+            showToast('تم تحميل results.json بنجاح! انسخ محتواه وارفعه إلى GitHub.');
         };
 
         // --- التصدير التقليدي (CSV) للأدمن ---
