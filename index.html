@@ -108,9 +108,9 @@
             <!-- فلاتر الفئات الجديدة -->
             <div class="category-filters">
                 <button class="cat-btn active" onclick="setCategoryFilter('all')">الكل</button>
-                <button class="cat-btn" onclick="setCategoryFilter('short_story')">📖 قصة قصيرة</button>
-                <button class="cat-btn" onclick="setCategoryFilter('literary_essay')">✍️ مقال أدبي</button>
-                <button class="cat-btn" onclick="setCategoryFilter('novel_excerpt')">📚 مقتطف روائي</button>
+                <button class="cat-btn" onclick="setCategoryFilter('short_story')"> قصة قصيرة</button>
+                <button class="cat-btn" onclick="setCategoryFilter('literary_essay')"> مقال أدبي</button>
+                <button class="cat-btn" onclick="setCategoryFilter('novel_excerpt')"> مقتطف روائي</button>
             </div>
 
             <button class="export-btn" onclick="exportToCSV()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تحميل القائمة</button>
@@ -152,9 +152,9 @@
 
         // --- مسميات الفئات وأيقوناتها ---
         const categoryMap = {
-            'short_story': { label: 'قصة قصيرة', icon: '📖' },
-            'literary_essay': { label: 'مقال أدبي', icon: '✍️' },
-            'novel_excerpt': { label: 'مقتطف روائي', icon: '📚' }
+            'short_story': { label: 'قصة قصيرة', icon: '' },
+            'literary_essay': { label: 'مقال أدبي', icon: '' },
+            'novel_excerpt': { label: 'مقتطف روائي', icon: '' }
         };
 
         auth.onAuthStateChanged((user) => {
