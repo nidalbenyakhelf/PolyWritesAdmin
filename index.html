@@ -12,7 +12,12 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 
     <style>
-        :root { --bg-white: #ffffff; --text-black: #3c3c3c; --text-gray: #777777; --border-light: #e5e5e5; --duo-green: #58cc02; --duo-green-shadow: #46a302; --duo-blue: #1cb0f6; --duo-blue-shadow: #1899d6; --duo-red: #ff4b4b; --duo-red-shadow: #ea2b2b; --duo-yellow: #ffc800; --duo-purple: #9b59b6; --radius-lg: 16px; }
+        :root { 
+            --bg-white: #ffffff; --text-black: #3c3c3c; --text-gray: #777777; --border-light: #e5e5e5; 
+            --duo-green: #58cc02; --duo-green-shadow: #46a302; --duo-blue: #1cb0f6; --duo-blue-shadow: #1899d6; 
+            --duo-red: #ff4b4b; --duo-red-shadow: #ea2b2b; --duo-yellow: #ffc800; --duo-purple: #9b59b6; 
+            --radius-lg: 16px; 
+        }
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         body { font-family: 'Cairo', sans-serif; background-color: var(--bg-white); color: var(--text-black); min-height: 100vh; display: flex; flex-direction: column; }
         
@@ -51,6 +56,7 @@
         .cat-btn:active { transform: translateY(3px); box-shadow: none; }
 
         .export-btn { padding: 0.8rem 1.5rem; border-radius: var(--radius-lg); background: var(--duo-blue); color: white; font-weight: 800; border: none; cursor: pointer; box-shadow: 0 4px 0 var(--duo-blue-shadow); display: flex; align-items: center; gap: 8px; transition: 0.1s; }
+        .publish-btn { background: var(--duo-purple); box-shadow: 0 4px 0 #8e44ad; }
         .export-btn:active { transform: translateY(4px); box-shadow: none; }
         
         .submissions-table-wrapper { overflow-x: auto; border: 2px solid var(--border-light); border-radius: var(--radius-lg); background: white; }
@@ -73,15 +79,15 @@
         .action-btn:active { transform: translateY(3px); box-shadow: none; }
         .action-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
 
-        /* حقول التعديل المباشر في الجدول */
+        /* حقول التعديل المباشر في جدول النتائج */
         .editable-field { 
             background: #f9f9f9; border: 1px solid transparent; border-radius: 6px; 
-            padding: 4px 8px; font-family: 'Cairo'; font-size: 0.9rem; width: 100%; 
+            padding: 6px 10px; font-family: 'Cairo'; font-size: 0.9rem; width: 100%; 
             transition: 0.2s; outline: none;
         }
         .editable-field:hover { background: #f0f0f0; border-color: var(--border-light); }
         .editable-field:focus { background: white; border-color: var(--duo-blue); box-shadow: 0 0 0 2px rgba(28, 176, 246, 0.2); }
-        textarea.editable-field { resize: vertical; min-height: 60px; }
+        textarea.editable-field { resize: vertical; min-height: 60px; line-height: 1.5; }
 
         .loading-state, .empty-state { text-align: center; padding: 3rem; color: var(--text-gray); }
         .spinner { width: 40px; height: 40px; border: 4px solid #f0f0f0; border-top-color: var(--duo-green); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem; }
@@ -169,6 +175,10 @@
             <div class="controls-row">
                 <input type="text" id="resultsSearchInput" class="search-input" placeholder="بحث في النتائج بالاسم أو النوع..." oninput="filterResultsTable()" />
                 <button class="export-btn" onclick="exportResultsCSV()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تصدير النتائج</button>
+                <button class="export-btn publish-btn" onclick="togglePublishResults()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg> 
+                    <span id="publishBtnText">نشر النتائج للجمهور</span>
+                </button>
             </div>
 
             <div class="submissions-table-wrapper">
@@ -264,6 +274,10 @@
             document.getElementById('pendingCount').textContent = total - approved;
             document.getElementById('ratedCount').textContent = rated;
             document.getElementById('avgScore').textContent = avg;
+            
+            // تحديث نص زر النشر
+            const isPublished = allSubmissions.some(s => s.isPublished);
+            document.getElementById('publishBtnText').textContent = isPublished ? 'إخفاء النتائج' : 'نشر النتائج للجمهور';
         }
 
         // --- تبويب الاعتماد ---
@@ -387,8 +401,58 @@
             }
         };
 
+        // --- دالة نشر/إخفاء النتائج ---
+        window.togglePublishResults = async () => {
+            const isCurrentlyPublished = allSubmissions.some(s => s.isPublished);
+            const newStatus = !isCurrentlyPublished;
+            
+            try {
+                // استخدام Batch Write لتحديث جميع المشاركات المقيمة دفعة واحدة
+                const batch = db.batch();
+                const ratedSubs = allSubmissions.filter(s => s.juryTotalScore);
+                
+                if(ratedSubs.length === 0) { showToast('لا توجد نتائج مقيمة لنشرها'); return; }
+
+                ratedSubs.forEach(sub => {
+                    const ref = db.collection('writing_contest_submissions').doc(sub.id);
+                    batch.update(ref, { isPublished: newStatus });
+                });
+                
+                await batch.commit();
+                
+                // تحديث الحالة محلياً
+                allSubmissions.forEach(s => { if(s.juryTotalScore) s.isPublished = newStatus; });
+                
+                document.getElementById('publishBtnText').textContent = newStatus ? 'إخفاء النتائج' : 'نشر النتائج للجمهور';
+                showToast(newStatus ? 'تم نشر النتائج بنجاح للجمهور!' : 'تم إخفاء النتائج عن الجمهور.');
+            } catch (err) {
+                console.error(err);
+                showToast('حدث خطأ أثناء تغيير حالة النشر');
+            }
+        };
+
         // --- التصدير ---
-        window.exportToCSV = () => { /* نفس كود التصدير السابق */ };
+        window.exportToCSV = () => {
+            if (allSubmissions.length === 0) { showToast('لا توجد بيانات للتصدير'); return; }
+            const headers = ['ID', 'Full Name', 'Email', 'Phone', 'Student ID', 'Category', 'Title', 'Status'];
+            const rows = allSubmissions.map(sub => [
+                sub.id, 
+                `"${(sub.fullName || '').replace(/"/g, '""')}"`, 
+                sub.email || '', 
+                sub.phone || '', 
+                sub.studentId || '',
+                categoryMap[sub.categoryType]?.label || sub.categoryType || '',
+                `"${(sub.title || '').replace(/"/g, '""')}"`, 
+                sub.approved ? 'Approved' : 'Pending'
+            ]);
+            const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `polywrites_export_${new Date().toISOString().slice(0,10)}.csv`;
+            link.click();
+            showToast('تم تحميل الملف بنجاح!');
+        };
         
         window.exportResultsCSV = () => {
             const ratedSubs = allSubmissions.filter(s => s.juryTotalScore);
