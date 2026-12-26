@@ -439,7 +439,7 @@
 
         // --- دالة تصدير ملف النتائج (JSON) للجمهور ---
         window.exportResultsFile = () => {
-            // جلب المشاركات المقيمة فقط (يمكنك إضافة شرط isPublished إذا أردت التحكم يدوياً)
+            // جلب المشاركات المقيمة فقط
             const ratedSubs = allSubmissions.filter(s => s.juryTotalScore);
             
             if (ratedSubs.length === 0) { 
