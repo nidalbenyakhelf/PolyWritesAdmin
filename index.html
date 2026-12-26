@@ -37,7 +37,8 @@
         
         /* تبويبات التنقل */
         .admin-tabs { display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 2px solid var(--border-light); }
-        .tab-btn { padding: 0.8rem 1.5rem; background: none; border: none; font-family: 'Cairo'; font-weight: 800; font-size: 1rem; color: var(--text-gray); cursor: pointer; position: relative; transition: 0.2s; }
+        .tab-btn { padding: 0.8rem 1.5rem; background: none; border: none; font-family: 'Cairo'; font-weight: 800; font-size: 1rem; color: var(--text-gray); cursor: pointer; position: relative; transition: 0.2s; display: flex; align-items: center; gap: 8px; }
+        .tab-btn svg { width: 20px; height: 20px; fill: currentColor; }
         .tab-btn.active { color: var(--duo-green); }
         .tab-btn.active::after { content: ''; position: absolute; bottom: -2px; right: 0; left: 0; height: 3px; background: var(--duo-green); border-radius: 3px 3px 0 0; }
 
@@ -51,12 +52,14 @@
         .search-input:focus { border-color: var(--duo-blue); }
         
         .category-filters { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 4px; }
-        .cat-btn { padding: 0.5rem 1rem; border-radius: 50px; border: 2px solid var(--border-light); background: white; font-weight: 700; font-size: 0.8rem; cursor: pointer; white-space: nowrap; transition: 0.2s; color: var(--text-gray); }
+        .cat-btn { padding: 0.5rem 1rem; border-radius: 50px; border: 2px solid var(--border-light); background: white; font-weight: 700; font-size: 0.8rem; cursor: pointer; white-space: nowrap; transition: 0.2s; color: var(--text-gray); display: flex; align-items: center; gap: 6px; }
+        .cat-btn svg { width: 16px; height: 16px; fill: currentColor; }
         .cat-btn.active { background: var(--duo-purple); color: white; border-color: #8e44ad; box-shadow: 0 3px 0 #8e44ad; }
         .cat-btn:active { transform: translateY(3px); box-shadow: none; }
 
         .export-btn { padding: 0.8rem 1.5rem; border-radius: var(--radius-lg); background: var(--duo-blue); color: white; font-weight: 800; border: none; cursor: pointer; box-shadow: 0 4px 0 var(--duo-blue-shadow); display: flex; align-items: center; gap: 8px; transition: 0.1s; }
-        .publish-btn { background: var(--duo-purple); box-shadow: 0 4px 0 #8e44ad; }
+        .export-btn svg { width: 20px; height: 20px; fill: currentColor; }
+        .publish-btn { background: var(--duo-green); box-shadow: 0 4px 0 var(--duo-green-shadow); }
         .export-btn:active { transform: translateY(4px); box-shadow: none; }
         
         .submissions-table-wrapper { overflow-x: auto; border: 2px solid var(--border-light); border-radius: var(--radius-lg); background: white; }
@@ -72,6 +75,7 @@
         .status-rated { background: #e0f2fe; color: #0369a1; }
         
         .category-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #f0f0f0; }
+        .category-tag svg { width: 14px; height: 14px; fill: currentColor; }
         
         .action-btn { padding: 6px 12px; border-radius: 8px; border: none; cursor: pointer; font-weight: 700; font-size: 0.8rem; transition: 0.1s; margin-left: 4px; }
         .btn-approve { background: var(--duo-green); color: white; box-shadow: 0 3px 0 var(--duo-green-shadow); }
@@ -106,7 +110,9 @@
 <body>
     <div id="loginOverlay">
         <div class="login-card">
-            <h2 style="margin-bottom: 1.5rem;">بوابة الإدارة الآمنة 🔒</h2>
+            <h2 style="margin-bottom: 1.5rem;">بوابة الإدارة الآمنة 
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </h2>
             <input type="email" id="loginEmail" class="login-input" placeholder="بريد الأدمن الإلكتروني" required />
             <input type="password" id="loginPass" class="login-input" placeholder="كلمة المرور" required />
             <button class="login-btn" onclick="handleLogin()">تسجيل الدخول</button>
@@ -118,15 +124,24 @@
         <div class="logo">PolyWrites | Admin Dashboard</div>
         <div style="display:flex; align-items:center; gap:1rem;">
             <span id="adminEmailDisplay" style="font-size:0.85rem; color:var(--text-gray);"></span>
-            <button onclick="logout()" style="background:none; border:none; color:var(--duo-red); font-weight:700; cursor:pointer; font-family:'Cairo';">خروج</button>
+            <button onclick="logout()" style="background:none; border:none; color:var(--duo-red); font-weight:700; cursor:pointer; font-family:'Cairo'; display: flex; align-items: center; gap: 4px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                خروج
+            </button>
         </div>
     </header>
     
     <main id="adminContent" style="display:none;">
         <!-- تبويبات التنقل -->
         <div class="admin-tabs">
-            <button class="tab-btn active" onclick="switchTab('approval')">إدارة الاعتماد</button>
-            <button class="tab-btn" onclick="switchTab('results')">النتائج والتقييمات</button>
+            <button class="tab-btn active" onclick="switchTab('approval')">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                إدارة الاعتماد
+            </button>
+            <button class="tab-btn" onclick="switchTab('results')">
+                <svg viewBox="0 0 24 24"><path d="M8 21h8m-4-9v9m0-9a5 5 0 0 1-5-5V3h10v3a5 5 0 0 1-5 5z"/></svg>
+                النتائج والتقييمات
+            </button>
         </div>
 
         <!-- محتوى تبويب الاعتماد -->
@@ -140,12 +155,27 @@
             <div class="controls-row">
                 <input type="text" id="searchInput" class="search-input" placeholder="بحث بالاسم، الرقم الجامعي، أو العنوان..." oninput="filterTable()" />
                 <div class="category-filters">
-                    <button class="cat-btn active" onclick="setCategoryFilter('all')">الكل</button>
-                    <button class="cat-btn" onclick="setCategoryFilter('short_story')">📖 قصة قصيرة</button>
-                    <button class="cat-btn" onclick="setCategoryFilter('literary_essay')">✍️ مقال أدبي</button>
-                    <button class="cat-btn" onclick="setCategoryFilter('novel_excerpt')">📚 مقتطف روائي</button>
+                    <button class="cat-btn active" onclick="setCategoryFilter('all')">
+                        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                        الكل
+                    </button>
+                    <button class="cat-btn" onclick="setCategoryFilter('short_story')">
+                        <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                        قصة قصيرة
+                    </button>
+                    <button class="cat-btn" onclick="setCategoryFilter('literary_essay')">
+                        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                        مقال أدبي
+                    </button>
+                    <button class="cat-btn" onclick="setCategoryFilter('novel_excerpt')">
+                        <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                        مقتطف روائي
+                    </button>
                 </div>
-                <button class="export-btn" onclick="exportToCSV()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تحميل القائمة</button>
+                <button class="export-btn" onclick="exportToCSV()">
+                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> 
+                    تحميل القائمة
+                </button>
             </div>
 
             <div class="submissions-table-wrapper">
@@ -174,10 +204,13 @@
 
             <div class="controls-row">
                 <input type="text" id="resultsSearchInput" class="search-input" placeholder="بحث في النتائج بالاسم أو النوع..." oninput="filterResultsTable()" />
-                <button class="export-btn" onclick="exportResultsCSV()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تصدير النتائج</button>
-                <button class="export-btn publish-btn" onclick="togglePublishResults()">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg> 
-                    <span id="publishBtnText">نشر النتائج للجمهور</span>
+                <button class="export-btn" onclick="exportResultsCSV()">
+                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> 
+                    تصدير CSV
+                </button>
+                <button class="export-btn publish-btn" onclick="exportResultsFile()">
+                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> 
+                    تحميل ملف النتائج (JSON)
                 </button>
             </div>
 
@@ -215,10 +248,17 @@
         let currentCategoryFilter = 'all';
         let currentTab = 'approval';
 
+        // أيقونات الفئات كـ SVG strings لإعادة الاستخدام
+        const icons = {
+            story: '<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+            essay: '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+            novel: '<svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>'
+        };
+
         const categoryMap = {
-            'short_story': { label: 'قصة قصيرة', icon: '📖' },
-            'literary_essay': { label: 'مقال أدبي', icon: '✍️' },
-            'novel_excerpt': { label: 'مقتطف روائي', icon: '📚' }
+            'short_story': { label: 'قصة قصيرة', icon: icons.story },
+            'literary_essay': { label: 'مقال أدبي', icon: icons.essay },
+            'novel_excerpt': { label: 'مقتطف روائي', icon: icons.novel }
         };
 
         auth.onAuthStateChanged((user) => {
@@ -245,7 +285,7 @@
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
             
-            event.target.classList.add('active');
+            event.currentTarget.classList.add('active');
             document.getElementById(`tab-${tabName}`).classList.add('active');
             
             if(tabName === 'results') renderResultsTable();
@@ -274,17 +314,13 @@
             document.getElementById('pendingCount').textContent = total - approved;
             document.getElementById('ratedCount').textContent = rated;
             document.getElementById('avgScore').textContent = avg;
-            
-            // تحديث نص زر النشر
-            const isPublished = allSubmissions.some(s => s.isPublished);
-            document.getElementById('publishBtnText').textContent = isPublished ? 'إخفاء النتائج' : 'نشر النتائج للجمهور';
         }
 
         // --- تبويب الاعتماد ---
         window.setCategoryFilter = (type) => {
             currentCategoryFilter = type;
             document.querySelectorAll('#tab-approval .cat-btn').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
+            event.currentTarget.classList.add('active');
             filterTable();
         };
 
@@ -362,12 +398,12 @@
             if (ratedSubs.length === 0) { tbody.innerHTML = `<tr><td colspan="5" class="empty-state">لا توجد نتائج مقيمة حتى الآن.</td></tr>`; return; }
 
             tbody.innerHTML = ratedSubs.map(sub => {
-                const catInfo = categoryMap[sub.categoryType] || { label: sub.categoryType || '-' };
+                const catInfo = categoryMap[sub.categoryType] || { label: sub.categoryType || '-', icon: '' };
                 return `
                 <tr>
                     <td class="text-black" style="font-weight:700;">${sub.fullName || '-'}</td>
                     <td>${sub.phone || '-'}</td>
-                    <td><span class="category-tag">${catInfo.icon || ''} ${catInfo.label}</span></td>
+                    <td><span class="category-tag">${catInfo.icon} ${catInfo.label}</span></td>
                     <td>
                         <input type="number" class="editable-field" value="${sub.juryTotalScore || 0}" min="0" max="20" step="0.5"
                                onchange="updateResultField('${sub.id}', 'juryTotalScore', this.value)" />
@@ -401,37 +437,37 @@
             }
         };
 
-        // --- دالة نشر/إخفاء النتائج ---
-        window.togglePublishResults = async () => {
-            const isCurrentlyPublished = allSubmissions.some(s => s.isPublished);
-            const newStatus = !isCurrentlyPublished;
+        // --- دالة تصدير ملف النتائج (JSON) للجمهور ---
+        window.exportResultsFile = () => {
+            // جلب المشاركات المقيمة فقط (يمكنك إضافة شرط isPublished إذا أردت التحكم يدوياً)
+            const ratedSubs = allSubmissions.filter(s => s.juryTotalScore);
             
-            try {
-                // استخدام Batch Write لتحديث جميع المشاركات المقيمة دفعة واحدة
-                const batch = db.batch();
-                const ratedSubs = allSubmissions.filter(s => s.juryTotalScore);
-                
-                if(ratedSubs.length === 0) { showToast('لا توجد نتائج مقيمة لنشرها'); return; }
-
-                ratedSubs.forEach(sub => {
-                    const ref = db.collection('writing_contest_submissions').doc(sub.id);
-                    batch.update(ref, { isPublished: newStatus });
-                });
-                
-                await batch.commit();
-                
-                // تحديث الحالة محلياً
-                allSubmissions.forEach(s => { if(s.juryTotalScore) s.isPublished = newStatus; });
-                
-                document.getElementById('publishBtnText').textContent = newStatus ? 'إخفاء النتائج' : 'نشر النتائج للجمهور';
-                showToast(newStatus ? 'تم نشر النتائج بنجاح للجمهور!' : 'تم إخفاء النتائج عن الجمهور.');
-            } catch (err) {
-                console.error(err);
-                showToast('حدث خطأ أثناء تغيير حالة النشر');
+            if (ratedSubs.length === 0) { 
+                showToast('لا توجد نتائج مقيمة لتصديرها'); 
+                return; 
             }
+
+            // تجهيز البيانات بشكل نظيف وآمن (بدون معلومات حساسة مثل البريد أو البطاقة)
+            const safeData = ratedSubs.map(sub => ({
+                fullName: sub.fullName,
+                title: sub.title,
+                categoryType: sub.categoryType,
+                juryTotalScore: sub.juryTotalScore,
+                judgeNotes: sub.judgeNotes || '' 
+            }));
+
+            // إنشاء ملف JSON وتحميله
+            const jsonString = JSON.stringify(safeData, null, 2);
+            const blob = new Blob([jsonString], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'results.json';
+            link.click();
+            
+            showToast('تم تحميل ملف results.json بنجاح! ارفعه الآن بجانب صفحة النتائج.');
         };
 
-        // --- التصدير ---
+        // --- التصدير التقليدي (CSV) للأدمن ---
         window.exportToCSV = () => {
             if (allSubmissions.length === 0) { showToast('لا توجد بيانات للتصدير'); return; }
             const headers = ['ID', 'Full Name', 'Email', 'Phone', 'Student ID', 'Category', 'Title', 'Status'];
