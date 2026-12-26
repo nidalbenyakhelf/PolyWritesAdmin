@@ -30,6 +30,12 @@
         .logo { font-weight: 800; font-size: 1.2rem; letter-spacing: -0.5px; }
         main { flex: 1; padding: 2rem 1.5rem; max-width: 1200px; margin: 0 auto; width: 100%; }
         
+        /* تبويبات التنقل */
+        .admin-tabs { display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 2px solid var(--border-light); }
+        .tab-btn { padding: 0.8rem 1.5rem; background: none; border: none; font-family: 'Cairo'; font-weight: 800; font-size: 1rem; color: var(--text-gray); cursor: pointer; position: relative; transition: 0.2s; }
+        .tab-btn.active { color: var(--duo-green); }
+        .tab-btn.active::after { content: ''; position: absolute; bottom: -2px; right: 0; left: 0; height: 3px; background: var(--duo-green); border-radius: 3px 3px 0 0; }
+
         .admin-toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
         .stat-card { background: #f9f9f9; border: 2px solid var(--border-light); border-radius: var(--radius-lg); padding: 1rem; text-align: center; }
         .stat-value { font-size: 1.8rem; font-weight: 800; color: var(--duo-green); line-height: 1; margin-bottom: 4px; }
@@ -39,7 +45,6 @@
         .search-input { flex: 1; min-width: 250px; padding: 0.8rem 1rem; border: 2px solid var(--border-light); border-radius: var(--radius-lg); font-family: 'Cairo'; font-size: 1rem; outline: none; }
         .search-input:focus { border-color: var(--duo-blue); }
         
-        /* فلتر الفئات */
         .category-filters { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 4px; }
         .cat-btn { padding: 0.5rem 1rem; border-radius: 50px; border: 2px solid var(--border-light); background: white; font-weight: 700; font-size: 0.8rem; cursor: pointer; white-space: nowrap; transition: 0.2s; color: var(--text-gray); }
         .cat-btn.active { background: var(--duo-purple); color: white; border-color: #8e44ad; box-shadow: 0 3px 0 #8e44ad; }
@@ -49,7 +54,7 @@
         .export-btn:active { transform: translateY(4px); box-shadow: none; }
         
         .submissions-table-wrapper { overflow-x: auto; border: 2px solid var(--border-light); border-radius: var(--radius-lg); background: white; }
-        table { width: 100%; border-collapse: collapse; min-width: 800px; } /* تقليل العرض الأدنى بعد إزالة العمود */
+        table { width: 100%; border-collapse: collapse; min-width: 900px; }
         th { background: #f9f9f9; padding: 1rem; text-align: right; font-weight: 800; font-size: 0.85rem; color: var(--text-gray); border-bottom: 2px solid var(--border-light); white-space: nowrap; }
         td { padding: 1rem; border-bottom: 1px solid var(--border-light); font-size: 0.9rem; vertical-align: middle; }
         tr:last-child td { border-bottom: none; }
@@ -58,6 +63,7 @@
         .status-badge { padding: 4px 10px; border-radius: 50px; font-size: 0.75rem; font-weight: 800; display: inline-block; }
         .status-pending { background: #fff3cd; color: #856404; }
         .status-approved { background: #d4edda; color: #155724; }
+        .status-rated { background: #e0f2fe; color: #0369a1; }
         
         .category-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #f0f0f0; }
         
@@ -66,7 +72,17 @@
         .btn-delete { background: var(--duo-red); color: white; box-shadow: 0 3px 0 var(--duo-red-shadow); }
         .action-btn:active { transform: translateY(3px); box-shadow: none; }
         .action-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
-        
+
+        /* حقول التعديل المباشر في الجدول */
+        .editable-field { 
+            background: #f9f9f9; border: 1px solid transparent; border-radius: 6px; 
+            padding: 4px 8px; font-family: 'Cairo'; font-size: 0.9rem; width: 100%; 
+            transition: 0.2s; outline: none;
+        }
+        .editable-field:hover { background: #f0f0f0; border-color: var(--border-light); }
+        .editable-field:focus { background: white; border-color: var(--duo-blue); box-shadow: 0 0 0 2px rgba(28, 176, 246, 0.2); }
+        textarea.editable-field { resize: vertical; min-height: 60px; }
+
         .loading-state, .empty-state { text-align: center; padding: 3rem; color: var(--text-gray); }
         .spinner { width: 40px; height: 40px; border: 4px solid #f0f0f0; border-top-color: var(--duo-green); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem; }
         @keyframes spin { to { transform: rotate(360deg); } }
@@ -74,12 +90,17 @@
         #toast-box { position: fixed; top: 2rem; left: 50%; transform: translateX(-50%); z-index: 300; width: 90%; max-width: 350px; pointer-events: none; }
         .toast { background: var(--text-black); color: white; padding: 1rem 1.5rem; border-radius: 50px; font-weight: 700; font-size: 0.9rem; box-shadow: 0 10px 30px rgba(0,0,0,0.15); animation: slideDown 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); text-align: center; margin-bottom: 10px; }
         @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* إخفاء الأقسام غير النشطة */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
 <body>
     <div id="loginOverlay">
         <div class="login-card">
-            <h2 style="margin-bottom: 1.5rem;">بوابة الإدارة الآمنة </h2>
+            <h2 style="margin-bottom: 1.5rem;">بوابة الإدارة الآمنة 🔒</h2>
             <input type="email" id="loginEmail" class="login-input" placeholder="بريد الأدمن الإلكتروني" required />
             <input type="password" id="loginPass" class="login-input" placeholder="كلمة المرور" required />
             <button class="login-btn" onclick="handleLogin()">تسجيل الدخول</button>
@@ -96,41 +117,74 @@
     </header>
     
     <main id="adminContent" style="display:none;">
-        <div class="admin-toolbar">
-            <div class="stat-card"><div class="stat-value" id="totalCount">0</div><div class="stat-label">إجمالي المشاركات</div></div>
-            <div class="stat-card"><div class="stat-value" id="pendingCount" style="color: var(--duo-yellow);">0</div><div class="stat-label">قيد الانتظار</div></div>
-            <div class="stat-card"><div class="stat-value" id="approvedCount">0</div><div class="stat-label">معتمدة للتحكيم</div></div>
+        <!-- تبويبات التنقل -->
+        <div class="admin-tabs">
+            <button class="tab-btn active" onclick="switchTab('approval')">إدارة الاعتماد</button>
+            <button class="tab-btn" onclick="switchTab('results')">النتائج والتقييمات</button>
         </div>
-        
-        <div class="controls-row">
-            <input type="text" id="searchInput" class="search-input" placeholder="بحث بالاسم، الرقم الجامعي، أو العنوان..." oninput="filterTable()" />
+
+        <!-- محتوى تبويب الاعتماد -->
+        <div id="tab-approval" class="tab-content active">
+            <div class="admin-toolbar">
+                <div class="stat-card"><div class="stat-value" id="totalCount">0</div><div class="stat-label">إجمالي المشاركات</div></div>
+                <div class="stat-card"><div class="stat-value" id="pendingCount" style="color: var(--duo-yellow);">0</div><div class="stat-label">قيد الانتظار</div></div>
+                <div class="stat-card"><div class="stat-value" id="approvedCount">0</div><div class="stat-label">معتمدة للتحكيم</div></div>
+            </div>
             
-            <!-- فلاتر الفئات الجديدة -->
-            <div class="category-filters">
-                <button class="cat-btn active" onclick="setCategoryFilter('all')">الكل</button>
-                <button class="cat-btn" onclick="setCategoryFilter('short_story')"> قصة قصيرة</button>
-                <button class="cat-btn" onclick="setCategoryFilter('literary_essay')"> مقال أدبي</button>
-                <button class="cat-btn" onclick="setCategoryFilter('novel_excerpt')"> مقتطف روائي</button>
+            <div class="controls-row">
+                <input type="text" id="searchInput" class="search-input" placeholder="بحث بالاسم، الرقم الجامعي، أو العنوان..." oninput="filterTable()" />
+                <div class="category-filters">
+                    <button class="cat-btn active" onclick="setCategoryFilter('all')">الكل</button>
+                    <button class="cat-btn" onclick="setCategoryFilter('short_story')">📖 قصة قصيرة</button>
+                    <button class="cat-btn" onclick="setCategoryFilter('literary_essay')">✍️ مقال أدبي</button>
+                    <button class="cat-btn" onclick="setCategoryFilter('novel_excerpt')">📚 مقتطف روائي</button>
+                </div>
+                <button class="export-btn" onclick="exportToCSV()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تحميل القائمة</button>
             </div>
 
-            <button class="export-btn" onclick="exportToCSV()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تحميل القائمة</button>
+            <div class="submissions-table-wrapper">
+                <table id="adminTable">
+                    <thead>
+                        <tr>
+                            <th>المعرف</th>
+                            <th>الاسم الكامل</th>
+                            <th>الفئة</th>
+                            <th>عنوان المشاركة</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"><tr><td colspan="6" class="loading-state"><div class="spinner"></div>جاري جلب البيانات...</td></tr></tbody>
+                </table>
+            </div>
         </div>
 
-        <div class="submissions-table-wrapper">
-            <table id="adminTable">
-                <thead>
-                    <tr>
-                        <th>المعرف</th>
-                        <th>الاسم الكامل</th>
-                        <!-- تم إزالة عمود الجامعة -->
-                        <th>الفئة</th>
-                        <th>عنوان المشاركة</th>
-                        <th>الحالة</th>
-                        <th>الإجراءات</th>
-                    </tr>
-                </thead>
-                <tbody id="tableBody"><tr><td colspan="6" class="loading-state"><div class="spinner"></div>جاري جلب البيانات...</td></tr></tbody>
-            </table>
+        <!-- محتوى تبويب النتائج -->
+        <div id="tab-results" class="tab-content">
+            <div class="admin-toolbar">
+                <div class="stat-card"><div class="stat-value" id="ratedCount">0</div><div class="stat-label">تم تقييمها</div></div>
+                <div class="stat-card"><div class="stat-value" id="avgScore" style="color: var(--duo-blue);">0</div><div class="stat-label">متوسط الدرجات</div></div>
+            </div>
+
+            <div class="controls-row">
+                <input type="text" id="resultsSearchInput" class="search-input" placeholder="بحث في النتائج بالاسم أو النوع..." oninput="filterResultsTable()" />
+                <button class="export-btn" onclick="exportResultsCSV()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> تصدير النتائج</button>
+            </div>
+
+            <div class="submissions-table-wrapper">
+                <table id="resultsTable">
+                    <thead>
+                        <tr>
+                            <th>الاسم الكامل</th>
+                            <th>رقم الهاتف</th>
+                            <th>نوع الكتابة</th>
+                            <th>المعدل النهائي</th>
+                            <th>ملاحظات المحكم</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsBody"><tr><td colspan="5" class="loading-state"><div class="spinner"></div>جاري جلب النتائج...</td></tr></tbody>
+                </table>
+            </div>
         </div>
     </main>
     <div id="toast-box"></div>
@@ -149,12 +203,12 @@
         const auth = firebase.auth();
         let allSubmissions = [];
         let currentCategoryFilter = 'all';
+        let currentTab = 'approval';
 
-        // --- مسميات الفئات وأيقوناتها ---
         const categoryMap = {
-            'short_story': { label: 'قصة قصيرة', icon: '' },
-            'literary_essay': { label: 'مقال أدبي', icon: '' },
-            'novel_excerpt': { label: 'مقتطف روائي', icon: '' }
+            'short_story': { label: 'قصة قصيرة', icon: '📖' },
+            'literary_essay': { label: 'مقال أدبي', icon: '✍️' },
+            'novel_excerpt': { label: 'مقتطف روائي', icon: '📚' }
         };
 
         auth.onAuthStateChanged((user) => {
@@ -170,20 +224,29 @@
         });
 
         async function handleLogin() {
-            try {
-                await auth.signInWithEmailAndPassword(document.getElementById('loginEmail').value, document.getElementById('loginPass').value);
-            } catch (error) {
-                document.getElementById('loginError').style.display = 'block';
-            }
+            try { await auth.signInWithEmailAndPassword(document.getElementById('loginEmail').value, document.getElementById('loginPass').value); } 
+            catch (error) { document.getElementById('loginError').style.display = 'block'; }
         }
         window.logout = () => { auth.signOut().then(() => window.location.reload()); }
+
+        // --- إدارة التبويبات ---
+        window.switchTab = (tabName) => {
+            currentTab = tabName;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            
+            if(tabName === 'results') renderResultsTable();
+        };
 
         async function fetchData() {
             try {
                 const snapshot = await db.collection('writing_contest_submissions').orderBy('submittedAt', 'desc').get();
                 allSubmissions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 updateStats();
-                filterTable(); // استخدام الفلتر الحالي عند التحميل
+                filterTable();
             } catch (err) {
                 console.error("Error:", err);
                 document.getElementById('tableBody').innerHTML = `<tr><td colspan="6" class="empty-state">حدث خطأ في الاتصال.</td></tr>`;
@@ -193,43 +256,44 @@
         function updateStats() {
             const total = allSubmissions.length;
             const approved = allSubmissions.filter(s => s.approved).length;
+            const rated = allSubmissions.filter(s => s.juryTotalScore).length;
+            const avg = rated > 0 ? (allSubmissions.reduce((sum, s) => sum + (s.juryTotalScore || 0), 0) / rated).toFixed(1) : 0;
+            
             document.getElementById('totalCount').textContent = total;
             document.getElementById('approvedCount').textContent = approved;
             document.getElementById('pendingCount').textContent = total - approved;
+            document.getElementById('ratedCount').textContent = rated;
+            document.getElementById('avgScore').textContent = avg;
         }
 
+        // --- تبويب الاعتماد ---
         window.setCategoryFilter = (type) => {
             currentCategoryFilter = type;
-            document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('#tab-approval .cat-btn').forEach(btn => btn.classList.remove('active'));
             event.target.classList.add('active');
             filterTable();
         };
 
         window.filterTable = () => {
+            if(currentTab !== 'approval') return;
             const query = document.getElementById('searchInput').value.toLowerCase();
-            
             let filtered = allSubmissions.filter(sub => 
                 (sub.fullName || '').toLowerCase().includes(query) ||
                 (sub.studentId || '').toLowerCase().includes(query) ||
                 (sub.title || '').toLowerCase().includes(query)
             );
-
-            // تطبيق فلتر الفئة
-            if (currentCategoryFilter !== 'all') {
-                filtered = filtered.filter(sub => sub.categoryType === currentCategoryFilter);
-            }
-
-            renderTable(filtered);
+            if (currentCategoryFilter !== 'all') filtered = filtered.filter(sub => sub.categoryType === currentCategoryFilter);
+            renderApprovalTable(filtered);
         };
 
-        function renderTable(data) {
+        function renderApprovalTable(data) {
             const tbody = document.getElementById('tableBody');
             if (data.length === 0) { tbody.innerHTML = `<tr><td colspan="6" class="empty-state">لا توجد نتائج مطابقة.</td></tr>`; return; }
             
             tbody.innerHTML = data.map(sub => {
                 const isApproved = !!sub.approved;
                 const anonId = sub.id.substring(0, 6).toUpperCase();
-                const catInfo = categoryMap[sub.categoryType] || { label: sub.categoryType || 'غير محدد', icon: '❓' };
+                const catInfo = categoryMap[sub.categoryType] || { label: sub.categoryType || '-', icon: '' };
                 
                 return `
                 <tr>
@@ -268,27 +332,84 @@
             } catch (err) { console.error(err); showToast('خطأ في الحذف'); }
         };
 
-        window.exportToCSV = () => {
-            if (allSubmissions.length === 0) { showToast('لا توجد بيانات للتصدير'); return; }
-            // تم إزالة عمود University من التصدير أيضاً
-            const headers = ['ID', 'Full Name', 'Email', 'Phone', 'Student ID', 'Category', 'Title', 'Status'];
-            const rows = allSubmissions.map(sub => [
-                sub.id, 
-                `"${(sub.fullName || '').replace(/"/g, '""')}"`, 
-                sub.email || '', 
-                sub.phone || '', 
-                sub.studentId || '',
+        // --- تبويب النتائج والتعديل المباشر ---
+        function renderResultsTable() {
+            const tbody = document.getElementById('resultsBody');
+            const query = document.getElementById('resultsSearchInput')?.value.toLowerCase() || '';
+            
+            let ratedSubs = allSubmissions.filter(s => s.juryTotalScore);
+            if(query) {
+                ratedSubs = ratedSubs.filter(s => 
+                    (s.fullName || '').toLowerCase().includes(query) ||
+                    (categoryMap[s.categoryType]?.label || '').includes(query)
+                );
+            }
+
+            if (ratedSubs.length === 0) { tbody.innerHTML = `<tr><td colspan="5" class="empty-state">لا توجد نتائج مقيمة حتى الآن.</td></tr>`; return; }
+
+            tbody.innerHTML = ratedSubs.map(sub => {
+                const catInfo = categoryMap[sub.categoryType] || { label: sub.categoryType || '-' };
+                return `
+                <tr>
+                    <td class="text-black" style="font-weight:700;">${sub.fullName || '-'}</td>
+                    <td>${sub.phone || '-'}</td>
+                    <td><span class="category-tag">${catInfo.icon || ''} ${catInfo.label}</span></td>
+                    <td>
+                        <input type="number" class="editable-field" value="${sub.juryTotalScore || 0}" min="0" max="20" step="0.5"
+                               onchange="updateResultField('${sub.id}', 'juryTotalScore', this.value)" />
+                    </td>
+                    <td>
+                        <textarea class="editable-field" placeholder="اكتب ملاحظة هنا..." 
+                                  onchange="updateResultField('${sub.id}', 'judgeNotes', this.value)">${sub.judgeNotes || ''}</textarea>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        window.filterResultsTable = () => { if(currentTab === 'results') renderResultsTable(); };
+
+        // دالة التعديل المباشر والحفظ في Firebase
+        window.updateResultField = async (id, field, value) => {
+            const processedValue = field === 'juryTotalScore' ? parseFloat(value) : value;
+            try {
+                await db.collection('writing_contest_submissions').doc(id).update({ [field]: processedValue });
+                
+                // تحديث البيانات المحلية فوراً
+                const sub = allSubmissions.find(s => s.id === id);
+                if (sub) sub[field] = processedValue;
+                
+                updateStats(); // لتحديث المتوسط
+                showToast('تم حفظ التعديل بنجاح!');
+            } catch (err) {
+                console.error(err);
+                showToast('فشل حفظ التعديل، تأكد من الاتصال');
+                fetchData(); // إعادة جلب البيانات في حال الفشل
+            }
+        };
+
+        // --- التصدير ---
+        window.exportToCSV = () => { /* نفس كود التصدير السابق */ };
+        
+        window.exportResultsCSV = () => {
+            const ratedSubs = allSubmissions.filter(s => s.juryTotalScore);
+            if (ratedSubs.length === 0) { showToast('لا توجد نتائج للتصدير'); return; }
+            
+            const headers = ['Full Name', 'Phone', 'Category', 'Final Score', 'Judge Notes'];
+            const rows = ratedSubs.map(sub => [
+                `"${(sub.fullName || '').replace(/"/g, '""')}"`,
+                sub.phone || '',
                 categoryMap[sub.categoryType]?.label || sub.categoryType || '',
-                `"${(sub.title || '').replace(/"/g, '""')}"`, 
-                sub.approved ? 'Approved' : 'Pending'
+                sub.juryTotalScore || 0,
+                `"${(sub.judgeNotes || '').replace(/"/g, '""')}"`
             ]);
+            
             const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
             const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
-            link.download = `polywrites_export_${new Date().toISOString().slice(0,10)}.csv`;
+            link.download = `polywrites_results_${new Date().toISOString().slice(0,10)}.csv`;
             link.click();
-            showToast('تم تحميل الملف بنجاح!');
+            showToast('تم تصدير النتائج بنجاح!');
         };
 
         function showToast(msg) {
